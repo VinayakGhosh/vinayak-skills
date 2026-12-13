@@ -1,0 +1,7 @@
+interface:
+  display_name: "Explainer"
+  short_description: "Animated three-level explainer pages"
+  default_prompt: "Use $explainer to explain this as an animated page with three levels: the story, how it works, and under the hood."
+
+policy:
+  allow_implicit_invocation: true

@@ -37,6 +37,15 @@ removes the recognizable habits of AI-generated text, such as inflated
 significance, vague attribution, AI vocabulary, formulaic structure, chat
 leftovers, and fabricated citations, without overcorrecting good writing.
 
+### Explainer
+
+Animated, single-page explainers for a concept, piece of code, feature, bug,
+pull request, plan, commit range, or milestone. Each subject is cut into
+slices shown through the same layers, and readers switch between three depth
+levels: the story, how it works, and under the hood. A bundled build script
+checks the page's data, keeps every person on it synthetic, and produces one
+shareable HTML file.
+
 ## Install options
 
 Install a specific skill into the current project:
@@ -46,8 +55,8 @@ npx skills@latest add VinayakGhosh/vinayak-skills \
   --skill mentor-me-sirrr
 ```
 
-Replace `mentor-me-sirrr` with `docs-reconcile` or `human-writing` to install
-another skill.
+Replace `mentor-me-sirrr` with `docs-reconcile`, `explainer`, or
+`human-writing` to install another skill.
 
 Install globally for the current user:
 
@@ -110,6 +119,13 @@ Use mentor-me-sirrr to test my understanding of the component we just
 explored. Ask one question at a time and help me correct any gaps.
 ```
 
+### Animated explainer
+
+```text
+Use explainer to explain how team invites work in this app, from the button
+to the database, as an animated page with three depth levels.
+```
+
 ### Human writing
 
 ```text
@@ -143,6 +159,7 @@ skills/
   engineering/
     mentor-me-sirrr/
     docs-reconcile/
+    explainer/
   productivity/
     human-writing/
 scripts/
@@ -195,8 +212,8 @@ npx skills@latest add VinayakGhosh/vinayak-skills \
   --global
 ```
 
-Replace `<skill-name>` with `mentor-me-sirrr`, `docs-reconcile`, or
-`human-writing`.
+Replace `<skill-name>` with `mentor-me-sirrr`, `docs-reconcile`, `explainer`,
+or `human-writing`.
 
 ## Acknowledgements
 

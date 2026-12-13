@@ -1,0 +1,167 @@
+{
+  "title": "Team Invites",
+  "brand": "Feature · team invites",
+  "repo": "example-org/tasklane",
+  "eyebrow": "Tasklane (fictional) · feature explained",
+  "headline": ["How a stranger becomes a", "teammate."],
+  "lede": "A team admin types an email, and a few minutes later someone new can see the team's boards. This page follows that invite from the button to the database, and the expiry fix that stopped old links from working forever.",
+  "facts": [
+    { "n": "2", "label": "slices" },
+    { "n": "3", "label": "roles with different powers" },
+    { "n": "7 days", "label": "an invite link now lives" }
+  ],
+  "notice": "<b>Fictional example.</b> Tasklane, its PRs and every person here are invented to show the explainer's data format.",
+  "map": {
+    "eyebrow": "Where this sits",
+    "heading": "Invites are one stop on the way into a team.",
+    "intro": "Sign-up, invites and roles together decide who sees what.",
+    "stations": [
+      { "code": "A1", "title": "Sign-up", "status": "ok", "statusText": "live" },
+      { "code": "A2", "title": "Team invites", "status": "ok", "statusText": "live", "focus": true },
+      { "code": "A3", "title": "Single sign-on", "status": "now", "statusText": "planned" }
+    ],
+    "gapsLabel": "Pieces of A2",
+    "gaps": [
+      { "n": "1", "label": "Send and accept", "slice": "send" },
+      { "n": "2", "label": "Links expire", "slice": "expiry", "note": "fixed after an old link let a former contractor back in" },
+      { "n": "3", "label": "Bulk invite from CSV", "note": "not started" }
+    ]
+  },
+  "slices": [
+    {
+      "id": "send",
+      "color": 1,
+      "badge": "1",
+      "short": "Send & accept",
+      "kicker": "Slice 1 · the happy path",
+      "status": ["ok", "live"],
+      "heading": "An admin invites by email; the person joins with one click.",
+      "refs": [
+        { "n": 41, "label": "invite flow" },
+        { "label": "no ADR: the choice lives in the code" }
+      ],
+      "story": [
+        "Test Admin One opens <b>Team settings → Members</b>, types <code>two@example.com</code>, picks the role <i>Member</i>, and presses <b>Invite</b>.",
+        "Test User Two gets an email with a link. They click it, sign in (or sign up), and land on the team's boards. Admin One sees them move from <i>Pending</i> to <i>Members</i>.",
+        "The link carries an <dfn title=\"A random, single-use secret that proves the click came from the invite email.\">invite token</dfn>, not the team id, so a guessed URL gets nobody in."
+      ],
+      "why": "teams grow without anyone sharing a password or filing a ticket.",
+      "demo": {
+        "type": "player",
+        "title": "Follow one invite",
+        "steps": [
+          { "title": "Admin presses Invite", "sub": "Email and role go to the API.", "screen": { "who": "Admin · Members", "title": "Invite someone", "cards": ["<code>two@example.com</code>", "Role: Member"] } },
+          { "title": "Server checks and stores", "sub": "Only admins may invite; the token is stored hashed.", "screen": { "who": "API", "title": "POST /teams/:id/invites", "cards": ["caller is admin ✓", "invite saved, status <i>pending</i>"] } },
+          { "title": "Email goes out", "sub": "The raw token exists only in this email.", "screen": { "who": "Inbox · Test User Two", "title": "Join Test Team", "cards": ["Accept invite →"] } },
+          { "title": "Two accepts", "sub": "Token matches, membership created, invite closed.", "screen": { "who": "Test User Two", "title": "Test Team boards", "cards": ["You're in as Member"] } }
+        ]
+      },
+      "cells": {
+        "Screen": { "short": "invite form", "long": "Members tab gets an email + role form and a Pending list" },
+        "API": { "short": "2 routes", "long": "<code>POST /teams/:id/invites</code> and <code>POST /invites/accept</code>" },
+        "Rules": { "short": "admins only", "long": "Only admins invite; nobody can invite above their own role" },
+        "Data": { "short": "invites table", "long": "New <code>invites</code> table with a hashed token" },
+        "Integrations": { "short": "email", "long": "One transactional email per invite" },
+        "Tests": { "short": "API + e2e", "long": "Route tests per role, one browser test for the full loop" }
+      },
+      "matrix": {
+        "intro": "Who may do what with invites. Pick a role to see where the server says no.",
+        "actions": [["Invite a Member", "POST /invites"], ["Invite an Admin", "role: admin"], ["Revoke an invite", "DELETE /invites/:id"]],
+        "roles": [
+          { "name": "Admin", "results": ["yes", "yes", "yes"] },
+          { "name": "Member", "results": [["no", "403 forbidden"], ["no", "403 forbidden"], ["no", "403 forbidden"]] },
+          { "name": "Guest", "results": [["no", "403 forbidden"], ["no", "403 forbidden"], "na"], "note": "Guests can't see the Members tab at all." }
+        ]
+      },
+      "decisions": [
+        { "q": "Why hash the token?", "a": "So a database leak doesn't hand out working invite links.", "r": "Same reasoning as password hashing; the raw token only travels in the email.", "src": "#41 description" },
+        { "q": "Why can't a Member invite?", "a": "Growing the team is an admin decision.", "r": "No decision is written down; the role check in the invite service embodies it.", "src": "code only" }
+      ],
+      "deep": {
+        "tables": [
+          { "columns": ["Field", "Type", "Note"], "rows": [
+            ["<code>token_hash</code>", "text", "SHA-256 of the emailed token"],
+            ["<code>role</code>", "enum", "<code>member</code> or <code>admin</code>"],
+            ["<code>status</code>", "enum", "<code>pending</code>, <code>accepted</code>, <code>revoked</code>"]
+          ] }
+        ],
+        "panels": [
+          { "title": "Where the code lives", "items": ["<code>web/src/pages/team/Members.tsx</code>: the form", "<code>api/src/invites/service.ts</code>: create, accept, revoke", "<code>api/tests/invites.test.ts</code>: one test per role"] },
+          { "title": "Gotchas", "items": ["Accepting with a different signed-in email is refused: the invite is for one address.", "Re-inviting a pending email replaces the old token."] }
+        ]
+      }
+    },
+    {
+      "id": "expiry",
+      "color": 2,
+      "badge": "2",
+      "short": "Links expire",
+      "kicker": "Slice 2 · a fix",
+      "status": ["ok", "fixed on main"],
+      "heading": "Old invite links stop working after seven days.",
+      "refs": [
+        { "n": 58, "label": "the fix" },
+        { "n": 55, "kind": "issue", "label": "the report" }
+      ],
+      "story": [
+        "Test Contractor Three was invited in March, never clicked, and left the project. In June they found the email and clicked it. It worked: they were in.",
+        "Now every invite records when it was sent. After seven days the link shows <i>This invite has expired, ask an admin for a new one</i>."
+      ],
+      "why": "a forgotten email should not be a permanent key to the team.",
+      "demo": {
+        "type": "beforeAfter",
+        "labels": ["Before #58", "After #58"],
+        "panes": [
+          { "boxes": ["Invite sent <b>March 3</b>", "Clicked <b>June 9</b>", "<del>Joined the team</del>"], "caption": "Any pending invite worked, however old." },
+          { "boxes": ["Invite sent <b>March 3</b>", "Clicked <b>June 9</b>", "<ins>Expired: ask an admin</ins>"], "caption": "Accept checks <code>expires_at</code> first." }
+        ]
+      },
+      "cells": {
+        "Screen": { "short": "expired page", "long": "Accept page explains the expiry and who to ask" },
+        "API": { "short": "1 check", "long": "<code>POST /invites/accept</code> refuses past <code>expires_at</code> with 410" },
+        "Rules": { "none": true, "short": "untouched", "long": "Who may invite is unchanged" },
+        "Data": { "short": "1 column", "long": "<code>expires_at</code> added; existing invites back-filled to sent + 7 days" },
+        "Integrations": { "short": "email copy", "long": "Email now says the link lasts seven days" },
+        "Tests": { "short": "clock test", "long": "A frozen-clock test accepts on day 6 and refuses on day 8" }
+      },
+      "decisions": [
+        { "q": "Why seven days?", "a": "Long enough for a holiday, short enough to forget.", "r": "Picked in the issue thread; no data behind the number.", "src": "#55 comments" },
+        { "q": "Why back-fill old invites instead of revoking them?", "a": "Recent ones should keep working.", "r": "Revoking all pending invites would have broken links sent the same week.", "src": "#58 description" }
+      ],
+      "l2callouts": ["<b>How it was found:</b> an admin noticed a former contractor in the Members list and asked how they got back in. The audit log showed an accepted invite from three months earlier."],
+      "deep": {
+        "panels": [
+          { "title": "Edge cases", "items": ["The check uses the server clock, never the browser's.", "Expired invites stay in the table as history; they're hidden from the Pending list."] },
+          { "title": "Open point", "items": ["Admins can't choose a different lifetime per invite. Nobody has asked yet."] }
+        ]
+      }
+    }
+  ],
+  "order": {
+    "eyebrow": "Build order",
+    "heading": "The fix needed the flow first.",
+    "intro": "Expiry is one check on top of the accept route.",
+    "lanes": [
+      { "title": "main", "items": [
+        { "n": 41, "label": "invite flow", "slice": "send" },
+        { "n": 58, "label": "expiry", "note": "adds a migration", "slice": "expiry" }
+      ] }
+    ]
+  },
+  "left": [
+    { "chip": "now", "chipText": "planned", "title": "Bulk invite from CSV", "body": "Asked for by larger teams; no issue opened yet." },
+    { "chip": "warn", "chipText": "open question", "title": "Per-invite lifetime", "body": "Seven days for everyone until someone needs more." }
+  ],
+  "quiz": [
+    { "q": "Why does the invite link carry a token instead of the team id?", "options": ["Team ids are too long for email", "A guessed team URL would let anyone join", "Tokens load faster"], "answer": 1, "explain": "The token is a secret only the invited inbox has." },
+    { "q": "What did the expiry fix do to invites sent two days before it shipped?", "options": ["Revoked them", "Back-filled them to expire seven days after sending", "Left them working forever"], "answer": 1, "explain": "Back-filling kept recent links working." },
+    { "q": "A Member tries to invite someone. What happens?", "options": ["The invite is created as pending", "The server refuses with 403", "The invite goes to an admin for approval"], "answer": 1, "explain": "Only admins may invite." },
+    { "q": "Where is the raw invite token kept?", "options": ["In the invites table", "Only in the email", "In the browser's local storage"], "answer": 1, "explain": "The table holds only its hash." }
+  ],
+  "glossary": [
+    { "term": "Invite token", "def": "A random single-use secret in the invite link." },
+    { "term": "Back-fill", "def": "Filling a new column for rows that existed before it." },
+    { "term": "410 Gone", "def": "The HTTP status for something that existed and no longer does." }
+  ],
+  "footer": "A fictional example for the explainer skill. Every person, email, repository and PR here is invented."
+}

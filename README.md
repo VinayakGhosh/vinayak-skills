@@ -30,6 +30,13 @@ codebase. It refreshes current references, preserves plans and investigations
 as historical records, identifies contradictions between documentation and
 implementation, and links related context with clear status.
 
+### Human Writing
+
+Writes and revises prose so it reads as written by a careful person. It
+removes the recognizable habits of AI-generated text, such as inflated
+significance, vague attribution, AI vocabulary, formulaic structure, chat
+leftovers, and fabricated citations, without overcorrecting good writing.
+
 ## Install options
 
 Install a specific skill into the current project:
@@ -39,7 +46,8 @@ npx skills@latest add VinayakGhosh/vinayak-skills \
   --skill mentor-me-sirrr
 ```
 
-Replace `mentor-me-sirrr` with `docs-reconcile` to install Docs Reconcile.
+Replace `mentor-me-sirrr` with `docs-reconcile` or `human-writing` to install
+another skill.
 
 Install globally for the current user:
 
@@ -102,6 +110,13 @@ Use mentor-me-sirrr to test my understanding of the component we just
 explored. Ask one question at a time and help me correct any gaps.
 ```
 
+### Human writing
+
+```text
+Use human-writing to revise this blog post so it reads naturally. Keep my
+facts and voice, and flag anything that needs a real source.
+```
+
 ### Documentation reconciliation
 
 ```text
@@ -128,6 +143,8 @@ skills/
   engineering/
     mentor-me-sirrr/
     docs-reconcile/
+  productivity/
+    human-writing/
 scripts/
   new_skill.py
   validate_skills.py
@@ -178,7 +195,8 @@ npx skills@latest add VinayakGhosh/vinayak-skills \
   --global
 ```
 
-Replace `<skill-name>` with `mentor-me-sirrr` or `docs-reconcile`.
+Replace `<skill-name>` with `mentor-me-sirrr`, `docs-reconcile`, or
+`human-writing`.
 
 ## Acknowledgements
 
@@ -186,6 +204,10 @@ Mentor Me Sirrr adapts teaching and cognitive-reload ideas from
 [`TheMovingTargets/agent-skills`](https://github.com/TheMovingTargets/agent-skills).
 The applicable upstream MIT notice is preserved in the Mentor Me Sirrr skill's
 [`LICENSE`](skills/engineering/mentor-me-sirrr/LICENSE).
+
+Human Writing summarizes patterns documented by Wikipedia editors in
+[Wikipedia:Signs of AI writing](https://en.wikipedia.org/wiki/Wikipedia:Signs_of_AI_writing)
+(WikiProject AI Cleanup), available under CC BY-SA 4.0.
 
 ## License
 

@@ -1,0 +1,7 @@
+interface:
+  display_name: "Human Writing"
+  short_description: "Write and revise prose without AI writing patterns"
+  default_prompt: "Use $human-writing to write this so it reads like a careful person wrote it, without the patterns of AI-generated text."
+
+policy:
+  allow_implicit_invocation: true
